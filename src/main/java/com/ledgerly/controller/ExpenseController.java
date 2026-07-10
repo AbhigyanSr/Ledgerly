@@ -18,6 +18,11 @@ public class ExpenseController {
     public Expense addExpense(@RequestBody ExpenseRequest request) {
         return expenseService.addExpense(request);
     }
+
+    @PutMapping("/{id}")
+    public Expense updateExpense(@PathVariable Long id, @RequestBody ExpenseRequest request){
+        return expenseService.updateExpense(id, request);
+    }
     
     @GetMapping
     public List<Expense> getExpense(){

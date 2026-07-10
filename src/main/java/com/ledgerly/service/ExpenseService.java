@@ -5,6 +5,8 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 import com.ledgerly.dto.ExpenseRequest;
+import com.ledgerly.exception.CategoryNotFoundException;
+import com.ledgerly.exception.ExpenseNotFoundException;
 import com.ledgerly.model.Category;
 import com.ledgerly.model.Expense;
 import com.ledgerly.repository.CategoryRepository;
@@ -23,7 +25,7 @@ public class ExpenseService {
         System.out.println("Category ID received: " + request.getCategoryId());
         Category category = categoryRepository
         .findById(request.getCategoryId())
-        .orElseThrow(() -> new RuntimeException("Category not found"));
+        .orElseThrow(() -> new CategoryNotFoundException());
         
         Expense expense = new Expense(
                 request.getAmount(),
@@ -31,6 +33,23 @@ public class ExpenseService {
                 request.getDate(),
                 category
         );
+        return expenseRepository.save(expense);
+    }
+
+    public Expense updateExpense(Long id, ExpenseRequest request){
+        Expense expense = expenseRepository
+        .findById(id)
+        .orElseThrow(()-> new ExpenseNotFoundException(id));
+
+        Category category = categoryRepository
+        .findById(request.getCategoryId())
+        .orElseThrow(()-> new CategoryNotFoundException());
+
+        expense.setAmount(request.getAmount());
+        expense.setSpentOn(request.getSpentOn());
+        expense.setDate(request.getDate());
+        expense.setCategory(category);
+
         return expenseRepository.save(expense);
     }
 
